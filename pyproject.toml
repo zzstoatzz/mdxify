@@ -76,6 +76,9 @@ skip-magic-trailing-comma = false
 python-version = "3.10"
 root = ["src"]
 
+[tool.ty.analysis]
+respect-type-ignore-comments = false
+
 [tool.hatch.version]
 source = "vcs"
 
