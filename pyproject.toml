@@ -76,12 +76,6 @@ skip-magic-trailing-comma = false
 python-version = "3.10"
 root = ["src"]
 
-[tool.ty.rules]
-import-not-found = "warn"
-missing-argument = "error"
-invalid-explicit-return = "error"
-missing-attribute = "error"
-
 [tool.hatch.version]
 source = "vcs"
 
