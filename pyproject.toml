@@ -24,7 +24,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "ipython",
-    "ty",
+    "ty>=1.0.0",
     "pre-commit>=2.21,<4.0",
     "ruff",
     "pytest>=7.3.1",
