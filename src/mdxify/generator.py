@@ -76,9 +76,11 @@ def generate_mdx(
         )
     lines.extend(renderer.frontmatter(title, short_name, description))
 
-    # Module header
-    lines.append(f"# `{module_info['name']}`")
-    lines.append("")
+    # Module header. With full titles the frontmatter title is already the
+    # module name, which Mintlify renders as the page heading.
+    if not full_titles:
+        lines.append(f"# `{module_info['name']}`")
+        lines.append("")
 
     # Check if module is effectively empty
     has_content = (

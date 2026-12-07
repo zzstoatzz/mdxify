@@ -71,7 +71,14 @@ class TestDocstringSummary:
         assert summary.endswith("…")
         assert not summary.endswith(" …")
 
-    @pytest.mark.parametrize("docstring", ["", "   \n  ", "``", "# "])
+    def test_skips_html_comments(self):
+        assert (
+            docstring_summary("<!-- # noqa -->\n\nModule containing the worker.")
+            == "Module containing the worker."
+        )
+        assert docstring_summary("<!-- # noqa --> Worker module.") == "Worker module."
+
+    @pytest.mark.parametrize("docstring", ["", "   \n  ", "``", "# ", "<!-- x -->"])
     def test_empty(self, docstring):
         assert docstring_summary(docstring) == ""
 
@@ -110,14 +117,16 @@ def test_defaults_are_unchanged(tmp_path):
     out = tmp_path / "pkg-server-events.mdx"
     generate_mdx(_module("pkg.server.events", "Event handling."), out)
 
-    assert out.read_text().startswith(
-        "---\ntitle: events\nsidebarTitle: events\n---\n"
-    )
+    text = out.read_text()
+    assert text.startswith("---\ntitle: events\nsidebarTitle: events\n---\n")
+    assert "# `pkg.server.events`" in text
 
 
 def test_full_title(tmp_path):
     out = tmp_path / "pkg-server-events.mdx"
     generate_mdx(_module("pkg.server.events"), out, full_titles=True)
+
+    assert "# `pkg.server.events`" not in out.read_text()
 
     assert _frontmatter(out) == {
         "title": "pkg.server.events",
