@@ -225,6 +225,21 @@ def main():
         help="Include inherited methods from parent classes in child class documentation (default: False)",
     )
     parser.add_argument(
+        "--full-titles",
+        action="store_true",
+        default=False,
+        help="Use the full module name (e.g. 'mypackage.sub.module') as each page's "
+        "title instead of its last segment, so same-named modules get distinct "
+        "titles. Sidebar titles stay short (default: False)",
+    )
+    parser.add_argument(
+        "--descriptions",
+        action="store_true",
+        default=False,
+        help="Add a 'description' to each page's frontmatter from the first sentence "
+        "of the module docstring (default: False)",
+    )
+    parser.add_argument(
         "-v",
         "--verbose",
         action="store_true",
@@ -444,6 +459,8 @@ def main():
                         renderer=renderer,
                         docstring_style=args.docstring_style,
                         source_prefix=args.source_prefix,
+                        full_titles=args.full_titles,
+                        descriptions=args.descriptions,
                     )
 
                     if not wrote:
@@ -530,6 +547,8 @@ def main():
                     renderer=renderer,
                     docstring_style=docstring_style,
                     source_prefix=args.source_prefix,
+                    full_titles=args.full_titles,
+                    descriptions=args.descriptions,
                 )
 
                 if not wrote:

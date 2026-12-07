@@ -32,6 +32,16 @@ uvx mdxify --all --root-module mypackage \
   --exclude mypackage.internal --exclude mypackage.tests
 ```
 
+### Give every page a distinct title and a description
+
+```bash
+uvx mdxify --all --root-module mypackage --full-titles --descriptions
+```
+
+`--full-titles` uses the full module name (`mypackage.server.events`) as the page title instead of its last segment (`events`), so same-named modules in different packages don't share a title. The sidebar keeps the short name.
+
+`--descriptions` gives each page a `description` from the first sentence of the module docstring, or "API reference for the `<module>` module." when there is none.
+
 ## Mintlify Integration
 
 mdxify automatically updates your `docs/docs.json` navigation. Add this placeholder on first run:
@@ -151,6 +161,8 @@ uvx mdxify --all --root-module mypackage \
 | `--docs-json` | Path to docs.json file for navigation updates | `docs/docs.json` |
 | `--nav-output` | Write generated navigation to a standalone JSON file (skips docs.json update) | - |
 | `--anchor-name` | Name of the navigation group to update | `SDK Reference` |
+| `--full-titles` | Use the full module name as each page's title | `false` |
+| `--descriptions` | Add a description from the module docstring to each page | `false` |
 
 <Note>
 Modules with no documentable content (no docstring, functions, or classes) are

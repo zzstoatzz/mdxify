@@ -3,7 +3,7 @@
 from pathlib import Path
 from typing import Any
 
-from .formatter import format_docstring_with_griffe
+from .formatter import docstring_summary, format_docstring_with_griffe
 from .renderers import MDXRenderer, Renderer
 from .source_links import generate_source_link
 
@@ -30,6 +30,8 @@ def generate_mdx(
     docstring_style: str = "google",
     source_prefix: str | None = None,
     skip_empty: bool = True,
+    full_titles: bool = False,
+    descriptions: bool = False,
 ) -> bool:
     """Generate MDX documentation from module info.
 
@@ -45,6 +47,12 @@ def generate_mdx(
         skip_empty: When True (default), modules with no documentable content are
             not written to disk (and any existing stub file is removed) instead of
             producing an "empty module" placeholder page.
+        full_titles: When True, the page title is the full module name
+            (``mypackage.sub.module``) instead of its last segment, so pages for
+            same-named modules get distinct titles. The sidebar title stays short.
+        descriptions: When True, the frontmatter gets a ``description`` from the
+            first sentence of the module docstring, or a generic one naming the
+            module when it has no docstring.
 
     Returns:
         True if a file was written for this module, False if it was skipped as empty.
@@ -55,12 +63,18 @@ def generate_mdx(
     lines: list[str] = []
 
     # Frontmatter
-    # Frontmatter
     if output_file.stem.endswith("-__init__"):
-        lines.extend(renderer.frontmatter("__init__", "__init__"))
+        short_name = "__init__"
     else:
-        module_name = module_info["name"].split(".")[-1]
-        lines.extend(renderer.frontmatter(module_name, module_name))
+        short_name = module_info["name"].split(".")[-1]
+    title = module_info["name"] if full_titles else short_name
+    description = None
+    if descriptions:
+        description = (
+            docstring_summary(module_info.get("docstring") or "")
+            or f"API reference for the {module_info['name']} module."
+        )
+    lines.extend(renderer.frontmatter(title, short_name, description))
 
     # Module header
     lines.append(f"# `{module_info['name']}`")

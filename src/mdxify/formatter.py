@@ -11,6 +11,48 @@ _TYPE_ANNOTATION_PATTERN = re.compile(
     r"\b(dict|list|tuple|set|type|Optional|Union|Callable|TypeVar|Generic|Literal|Any)\["
 )
 _ANGLE_BRACKET_PATTERN = re.compile(r"<([^>]+)>")
+_MARKDOWN_LINK_PATTERN = re.compile(r"\[([^\]]+)\]\([^)]*\)")
+_SENTENCE_END_PATTERN = re.compile(r"[.!?](?=\s|$)")
+_ABBREVIATIONS = ("e.g", "i.e", "etc", "vs", "cf")
+
+
+def docstring_summary(docstring: str, max_length: int = 160) -> str:
+    """Return the first sentence of a docstring as plain text.
+
+    Only the first paragraph is considered. Markdown links keep their text,
+    inline code and bold markers are dropped, and whitespace is collapsed.
+    Summaries longer than ``max_length`` are cut at a word boundary.
+
+    Args:
+        docstring: The raw docstring.
+        max_length: The longest summary to return, in characters.
+
+    Returns:
+        The summary, or an empty string if the docstring has no prose.
+    """
+    if not docstring:
+        return ""
+
+    paragraph = textwrap.dedent(docstring).strip().split("\n\n", 1)[0]
+    text = " ".join(paragraph.split()).lstrip("#").strip()
+    text = _MARKDOWN_LINK_PATTERN.sub(r"\1", text)
+    text = text.replace("`", "").replace("**", "").strip()
+    if not text:
+        return ""
+
+    for match in _SENTENCE_END_PATTERN.finditer(text):
+        end = match.end()
+        last_word = text[:end].rsplit(" ", 1)[-1].lower().rstrip(".!?")
+        if last_word in _ABBREVIATIONS:
+            continue
+        text = text[:end]
+        break
+
+    if len(text) > max_length:
+        text = text[: max_length - 1].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+    elif text[-1] not in ".!?":
+        text += "."
+    return text
 
 
 def format_docstring_with_griffe(docstring: str, style: str = "google") -> str:
