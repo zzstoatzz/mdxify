@@ -11,6 +11,7 @@ _TYPE_ANNOTATION_PATTERN = re.compile(
     r"\b(dict|list|tuple|set|type|Optional|Union|Callable|TypeVar|Generic|Literal|Any)\["
 )
 _ANGLE_BRACKET_PATTERN = re.compile(r"<([^>]+)>")
+_HTML_COMMENT_PATTERN = re.compile(r"<!--.*?-->", re.DOTALL)
 _MARKDOWN_LINK_PATTERN = re.compile(r"\[([^\]]+)\]\([^)]*\)")
 _SENTENCE_END_PATTERN = re.compile(r"[.!?](?=\s|$)")
 _ABBREVIATIONS = ("e.g", "i.e", "etc", "vs", "cf")
@@ -19,7 +20,8 @@ _ABBREVIATIONS = ("e.g", "i.e", "etc", "vs", "cf")
 def docstring_summary(docstring: str, max_length: int = 160) -> str:
     """Return the first sentence of a docstring as plain text.
 
-    Only the first paragraph is considered. Markdown links keep their text,
+    Only the first paragraph is considered, after HTML comments are removed
+    (e.g. ``<!-- # noqa -->``). Markdown links keep their text,
     inline code and bold markers are dropped, and whitespace is collapsed.
     Summaries longer than ``max_length`` are cut at a word boundary.
 
@@ -33,6 +35,7 @@ def docstring_summary(docstring: str, max_length: int = 160) -> str:
     if not docstring:
         return ""
 
+    docstring = _HTML_COMMENT_PATTERN.sub("", docstring)
     paragraph = textwrap.dedent(docstring).strip().split("\n\n", 1)[0]
     text = " ".join(paragraph.split()).lstrip("#").strip()
     text = _MARKDOWN_LINK_PATTERN.sub(r"\1", text)
